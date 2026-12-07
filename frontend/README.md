@@ -44,15 +44,20 @@ Done:
 
 - React + TypeScript + Vite project setup with the default template screen, restyled with Tailwind CSS.
 - `@` import alias, strict TypeScript, and ESLint and Prettier tooling for `.ts` and `.tsx` files.
-- Login, protected administrator routes, the administrator dashboard, and account management.
+- Login, protected administrator and cashier routes, the administrator dashboard, account management,
+  and the mock-backed Sprint 2 POS screens.
 - Mock-backed account administration using the same in-memory store as mock authentication.
-- `frontend/.env.example` with the temporary mock login setting (`VITE_MOCK_LOGIN_PASSWORD`).
+- POS product search, cart and checkout state, display-only discount totals, transaction history,
+  transaction voids, and Void PIN settings behind mock/real service boundaries.
+- Vitest configuration and colocated unit tests for frontend helper logic.
+- `frontend/.env.example` with mock mode, API base URL, and mock login settings.
 
 Not done yet:
 
-- The remaining PharmaSense screens (POS, Inventory, Analytics, Chatbot, and Attendance).
-- Backend API integration; authentication and account operations are mock-only.
-- Test tooling (Vitest and React Testing Library) and the first tests.
+- Inventory management, Analytics, Chatbot, and Attendance screens.
+- Backend POS API integration; POS requests are prepared for the documented contract, with mock
+  fallback while the backend endpoints are not implemented.
+- React component/integration tests; current frontend tests focus on helper logic.
 
 ## Setup
 
@@ -174,19 +179,28 @@ cp frontend/.env.example frontend/.env
 
 Vite is configured with `envDir: "frontend"` and reads variables from `frontend/.env`.
 
-| Variable                   | Description                                                      |
-| -------------------------- | ---------------------------------------------------------------- |
-| `VITE_MOCK_LOGIN_PASSWORD` | Temporary password for local mock authentication during Sprint 1 |
-| `VITE_API_BASE_URL`        | Base URL of the backend API (for backend integration)            |
+| Variable                   | Description                                                    |
+| -------------------------- | -------------------------------------------------------------- |
+| `VITE_USE_MOCK`            | Set to `true` to use mock-backed frontend services.            |
+| `VITE_API_BASE_URL`        | API base URL; blank uses the Vite `/api` proxy to port `5000`. |
+| `VITE_MOCK_LOGIN_PASSWORD` | Temporary password for local mock authentication.              |
 
 Only variables prefixed with `VITE_` are exposed to the browser. **Never put a secret in one.**
 Real `.env` files must stay out of Git; the example file contains placeholders only.
 
+## Connecting the POS backend
+
+POS service methods use the planned `/api/pos` and `/api/settings` endpoints and the existing
+`{ status, data, message }` response envelope. Set `VITE_USE_MOCK=false` to use the API; if the
+backend is unreachable, the services fall back to synthetic in-memory data. The endpoint contract,
+role requirements, response shapes, and suggested database mapping are documented in
+[docs/pos-api-contract.md](docs/pos-api-contract.md).
+
 ## Testing
 
-| Tooling (planned)                | Location and file name                                                                               |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Vitest and React Testing Library | `frontend/tests/`, mirroring `src/`, for example `frontend/tests/components/InventoryTable.test.tsx` |
+| Tooling                          | Location and file name                                                                                |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Vitest and React Testing Library | `frontend/src/`, tests colocated with logic, for example `frontend/src/lib/pos/computeTotals.test.ts` |
 
 - New features and bug fixes include tests. A bug fix starts with a test that reproduces the bug.
 - Test names describe behavior: `it('rejects a batch with a past expiry date')`.

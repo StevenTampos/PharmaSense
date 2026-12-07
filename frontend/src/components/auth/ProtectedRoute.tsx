@@ -7,7 +7,8 @@ import type { UserRole } from "@/types/account";
 
 interface ProtectedRouteProps {
   children: ReactNode;
-  requiredRole: UserRole;
+  requiredRole?: UserRole;
+  allowedRoles?: UserRole[];
 }
 
 /**
@@ -16,15 +17,20 @@ interface ProtectedRouteProps {
  * @param props - Route content and required role.
  * @returns Protected content or a redirect.
  */
-function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps): ReactElement {
+function ProtectedRoute({
+  children,
+  requiredRole,
+  allowedRoles: requestedRoles,
+}: ProtectedRouteProps): ReactElement {
   const { user } = useAuth();
+  const allowedRoles = requestedRoles ?? (requiredRole ? [requiredRole] : []);
 
   // The backend will enforce authorization when its API is implemented.
   if (!user) {
     return <Navigate to={ROUTES.login} replace />;
   }
 
-  if (user.role !== requiredRole) {
+  if (!allowedRoles.includes(user.role)) {
     return <Navigate to={getHomePathForRole(user.role)} replace />;
   }
 

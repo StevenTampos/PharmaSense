@@ -6,8 +6,9 @@ application.
 
 ## Development status
 
-The React + TypeScript + Vite + Tailwind CSS frontend scaffold exists. Business modules, the
-backend, database implementation, and Python services are not implemented yet.
+The React + TypeScript + Vite + Tailwind CSS frontend includes a mock-backed POS module. Other
+business modules, the backend POS API, database implementation, and Python services are not
+implemented yet.
 
 ## Technology
 

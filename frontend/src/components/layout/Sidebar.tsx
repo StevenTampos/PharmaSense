@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { NavLink } from "react-router";
-import { ADMIN_NAVIGATION } from "@/lib/adminNavigation";
+import { useAuth } from "@/hooks/useAuth";
+import { getNavigationForRole } from "@/lib/navigation";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -14,6 +15,9 @@ interface SidebarProps {
  * @returns The navigation drawer and sidebar.
  */
 function Sidebar({ isOpen, onClose }: SidebarProps): ReactElement {
+  const { user } = useAuth();
+  const navigation = user ? getNavigationForRole(user.role) : [];
+
   return (
     <>
       {isOpen && (
@@ -32,7 +36,7 @@ function Sidebar({ isOpen, onClose }: SidebarProps): ReactElement {
       >
         <nav aria-label="Primary navigation">
           <ul className="flex flex-col gap-1">
-            {ADMIN_NAVIGATION.map((item) => (
+            {navigation.map((item) => (
               <li key={item.label}>
                 {item.isAvailable ? (
                   <NavLink
