@@ -14,7 +14,7 @@ import { ROUTES } from "@/lib/routes";
  */
 function TransactionSuccessPage(): ReactElement {
   const navigate = useNavigate();
-  const { completedTransaction, resetForNewSale } = usePosCart();
+  const { completedTransaction } = usePosCart();
 
   if (!completedTransaction) {
     return <Navigate to={ROUTES.cashierHome} replace />;
@@ -75,7 +75,6 @@ function TransactionSuccessPage(): ReactElement {
           <Button
             className="sm:w-auto"
             onClick={() => {
-              resetForNewSale();
               navigate(ROUTES.newTransaction);
             }}
           >

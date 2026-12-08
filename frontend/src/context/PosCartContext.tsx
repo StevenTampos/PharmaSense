@@ -62,6 +62,11 @@ export function PosCartProvider({ children }: PosCartProviderProps): ReactElemen
     if (nextQuantity > product.availableStock) {
       return "Quantity cannot exceed available stock.";
     }
+    setCompletedTransactionState(null);
+    setPreviewTotalsState(null);
+    if (product.requiresPrescription) {
+      setPrescriptionVerified(false);
+    }
     setItems((currentItems) =>
       existing
         ? currentItems.map((item) =>
@@ -74,6 +79,7 @@ export function PosCartProvider({ children }: PosCartProviderProps): ReactElemen
 
   function removeItem(productId: string): void {
     setItems((currentItems) => currentItems.filter((item) => item.product.id !== productId));
+    setPreviewTotalsState(null);
   }
 
   function clearCart(): void {
@@ -88,6 +94,7 @@ export function PosCartProvider({ children }: PosCartProviderProps): ReactElemen
 
   function setDiscount(nextDiscount: Partial<DiscountInput>): void {
     setDiscountState((currentDiscount) => ({ ...currentDiscount, ...nextDiscount }));
+    setPreviewTotalsState(null);
   }
 
   function setPaymentDetails(nextReceivedAmount: string, nextCustomerName: string): void {
@@ -96,6 +103,7 @@ export function PosCartProvider({ children }: PosCartProviderProps): ReactElemen
   }
 
   function setCompletedTransaction(transaction: Transaction): void {
+    clearCart();
     setCompletedTransactionState(transaction);
   }
 
