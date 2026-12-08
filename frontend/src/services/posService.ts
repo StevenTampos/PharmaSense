@@ -65,6 +65,7 @@ interface BackendTransaction {
   change_amount: string | number;
   customer_name: string | null;
   prescription_presented: boolean | number;
+  purchase_booklet_number: string | null;
   status: "COMPLETED" | "VOID";
   items: BackendTransactionItem[];
 }
@@ -135,6 +136,7 @@ function toTransaction(transaction: BackendTransaction): Transaction {
     changeAmount: Number(transaction.change_amount),
     customerName: transaction.customer_name,
     prescriptionPresented: isTrue(transaction.prescription_presented),
+    purchaseBookletNumber: transaction.purchase_booklet_number ?? null,
     status: transaction.status === "VOID" ? "void" : "completed",
     items: transaction.items.map(toTransactionItem),
   };
@@ -172,7 +174,17 @@ function getDiscountInput(payload: TransactionPayload): DiscountInput {
   };
 }
 
-function filterMockTransactions(
+/**
+ * Converts an ISO timestamp to a local YYYY-MM-DD calendar date.
+ *
+ * @param createdAt - ISO transaction timestamp.
+ * @returns The transaction's local calendar date.
+ */
+export function toLocalCalendarDate(createdAt: string): string {
+  return new Date(createdAt).toLocaleDateString("en-CA");
+}
+
+export function filterMockTransactions(
   filters: TransactionFilters,
   user?: Pick<AuthUser, "id" | "role">,
 ): Transaction[] {
@@ -188,9 +200,9 @@ function filterMockTransactions(
         transaction.transactionNumber.toLowerCase().includes(normalizedSearch) ||
         transaction.cashierName.toLowerCase().includes(normalizedSearch);
       const matchesStatus = !filters.status || transaction.status === filters.status;
-      const matchesFrom =
-        !filters.dateFrom || transaction.createdAt.slice(0, 10) >= filters.dateFrom;
-      const matchesTo = !filters.dateTo || transaction.createdAt.slice(0, 10) <= filters.dateTo;
+      const localDate = toLocalCalendarDate(transaction.createdAt);
+      const matchesFrom = !filters.dateFrom || localDate >= filters.dateFrom;
+      const matchesTo = !filters.dateTo || localDate <= filters.dateTo;
       const matchesCashier =
         !filters.cashierId ||
         user?.role !== "administrator" ||
@@ -422,6 +434,7 @@ function createMockTransaction(
     changeAmount: Math.round((payload.receivedAmount - totals.total) * 100) / 100,
     customerName: payload.customerName,
     prescriptionPresented: payload.prescriptionPresented,
+    purchaseBookletNumber: payload.purchaseBookletNumber,
     status: "completed",
     items: cartItems.map(({ product, quantity }) => ({
       productId: product.id,
@@ -448,6 +461,7 @@ function toBackendPayload(payload: TransactionPayload): Record<string, unknown> 
     received_amount: payload.receivedAmount,
     customer_name: payload.customerName,
     prescription_presented: payload.prescriptionPresented,
+    purchase_booklet_number: payload.purchaseBookletNumber,
   };
 }
 
