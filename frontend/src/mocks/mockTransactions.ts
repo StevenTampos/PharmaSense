@@ -53,6 +53,7 @@ function createTransaction(index: number): Transaction {
     changeAmount: Math.ceil(grandTotal / 100) * 100 - grandTotal,
     customerName: index % 4 === 0 ? "Walk-in customer" : null,
     prescriptionPresented: product.requiresPrescription,
+    purchaseBookletNumber: null,
     status: isVoid ? "void" : "completed",
     items: [transactionItem],
   };

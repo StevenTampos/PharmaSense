@@ -74,6 +74,10 @@ function PaymentPage(): ReactElement {
       receivedAmount: Number(receivedAmount),
       customerName: customerName.trim() || null,
       prescriptionPresented: discount.prescriptionPresented || isPrescriptionVerified,
+      purchaseBookletNumber:
+        discount.type === "pwd" && discount.purchaseBooklet.trim()
+          ? discount.purchaseBooklet.trim()
+          : null,
     };
 
     void finishTransaction(payload);

@@ -58,6 +58,7 @@ export interface Transaction {
   changeAmount: number;
   customerName: string | null;
   prescriptionPresented: boolean;
+  purchaseBookletNumber: string | null;
   status: TransactionStatus;
   items: TransactionItem[];
 }
@@ -82,6 +83,7 @@ export interface TransactionPayload {
   receivedAmount: number;
   customerName: string | null;
   prescriptionPresented: boolean;
+  purchaseBookletNumber: string | null;
 }
 
 export interface TransactionPreview {

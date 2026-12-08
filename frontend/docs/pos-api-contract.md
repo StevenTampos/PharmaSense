@@ -52,9 +52,14 @@ only `prescription_presented`; do not store or return prescription details.
   "bnpc_weekly_used": 0,
   "received_amount": 200,
   "customer_name": null,
-  "prescription_presented": false
+  "prescription_presented": false,
+  "purchase_booklet_number": null
 }
 ```
+
+`purchase_booklet_number` is a string or `null` and applies only to PWD transactions. The backend
+decides whether to validate and store it. Local history date filters must use the pharmacy's local
+calendar date rather than the UTC slice of `created_at`.
 
 ## Endpoints
 
@@ -162,12 +167,12 @@ Follow [database/README.md](../../database/README.md): lowercase plural table na
 columns, `id` primary keys, `<singular_table>_id` foreign keys, `DECIMAL` for money, and timestamps.
 This is a proposal for the backend/database team; it does not add or modify migrations.
 
-| Table                      | Suggested columns and mapping                                                                                                                                                                                                                                                                                                       |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `transactions`             | `id`, unique `transaction_number`, `cashier_id` → `users.id`, `subtotal`, `tax_amount`, `discount_type`, `discount_id_number`, `discount_amount`, `grand_total`, `received_amount`, `change_amount` (all money as `DECIMAL`), nullable `customer_name`, `prescription_presented` (`BOOLEAN`), `status`, `created_at`, `updated_at`. |
-| `transaction_items`        | `id`, `transaction_id` → `transactions.id`, `product_id`, product-name snapshot `name`, `quantity`, `unit_price`, `subtotal`, `created_at`. Keep sale-time price/name snapshots even if catalog details later change.                                                                                                               |
-| `transaction_item_batches` | `id`, `transaction_item_id` → `transaction_items.id`, `batch_id` → the inventory batch table, `quantity`, `created_at`. One sale item may reference multiple FEFO-selected batches.                                                                                                                                                 |
-| `settings`                 | `id`, unique `setting_key`, `setting_value`, `created_at`, `updated_at`. Suggested keys include `void_pin_required` and a server-only hashed PIN value; never persist the clear-text PIN. Restrict access to sensitive setting values.                                                                                              |
+| Table                      | Suggested columns and mapping                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `transactions`             | `id`, unique `transaction_number`, `cashier_id` → `users.id`, `subtotal`, `tax_amount`, `discount_type`, `discount_id_number`, `purchase_booklet_number` (nullable PWD field), `discount_amount`, `grand_total`, `received_amount`, `change_amount` (all money as `DECIMAL`), nullable `customer_name`, `prescription_presented` (`BOOLEAN`), `status`, `created_at`, `updated_at`. |
+| `transaction_items`        | `id`, `transaction_id` → `transactions.id`, `product_id`, product-name snapshot `name`, `quantity`, `unit_price`, `subtotal`, `created_at`. Keep sale-time price/name snapshots even if catalog details later change.                                                                                                                                                               |
+| `transaction_item_batches` | `id`, `transaction_item_id` → `transaction_items.id`, `batch_id` → the inventory batch table, `quantity`, `created_at`. One sale item may reference multiple FEFO-selected batches.                                                                                                                                                                                                 |
+| `settings`                 | `id`, unique `setting_key`, `setting_value`, `created_at`, `updated_at`. Suggested keys include `void_pin_required` and a server-only hashed PIN value; never persist the clear-text PIN. Restrict access to sensitive setting values.                                                                                                                                              |
 
 Use descriptive indexes and foreign-key names such as `idx_transactions_created_at` and
 `fk_transaction_items_transaction_id`. Keep the POS audit module name exactly `POS` to match the

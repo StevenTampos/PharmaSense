@@ -73,6 +73,10 @@ function NewTransactionPage(): ReactElement {
       receivedAmount: totals.total,
       customerName: null,
       prescriptionPresented: effectivePrescriptionPresented || prescriptionVerified,
+      purchaseBookletNumber:
+        discount.type === "pwd" && discount.purchaseBooklet.trim()
+          ? discount.purchaseBooklet.trim()
+          : null,
     };
   }
 
