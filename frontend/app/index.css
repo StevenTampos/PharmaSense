@@ -7,16 +7,16 @@
 }
 
 @media print {
-  body[data-pos-printing="true"] * {
+  body:has(#pos-receipt) * {
     visibility: hidden;
   }
 
-  body[data-pos-printing="true"] #pos-receipt,
-  body[data-pos-printing="true"] #pos-receipt * {
+  body:has(#pos-receipt) #pos-receipt,
+  body:has(#pos-receipt) #pos-receipt * {
     visibility: visible;
   }
 
-  body[data-pos-printing="true"] #pos-receipt {
+  body:has(#pos-receipt) #pos-receipt {
     position: absolute;
     inset: 0;
     display: block;

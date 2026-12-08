@@ -67,11 +67,7 @@ function TransactionSuccessPage(): ReactElement {
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button
             className="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 dark:border-neutral-700 dark:text-slate-200"
-            onClick={() => {
-              document.body.dataset.posPrinting = "true";
-              window.print();
-              delete document.body.dataset.posPrinting;
-            }}
+            onClick={() => window.print()}
             type="button"
           >
             Print Receipt
