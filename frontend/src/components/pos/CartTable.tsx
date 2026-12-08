@@ -38,7 +38,7 @@ function CartTable({ items, onRemove }: CartTableProps): ReactElement {
             <th className="px-4 py-3" scope="col">
               Subtotal
             </th>
-            <th className="px-4 py-3" scope="col">
+            <th className="relative px-4 py-3" scope="col">
               <span className="sr-only">Actions</span>
             </th>
           </tr>
