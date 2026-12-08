@@ -25,6 +25,7 @@ interface UseTransactionsResult {
   loadTransactions: () => Promise<void>;
   loadTransaction: (transactionId: string) => Promise<void>;
   clearSelectedTransaction: () => void;
+  clearActionError: () => void;
   voidSale: (transactionId: string, pin?: string) => Promise<boolean>;
 }
 
@@ -90,6 +91,10 @@ export function useTransactions(user: AuthUser): UseTransactionsResult {
     setDetailsError(null);
   }, []);
 
+  const clearActionError = useCallback((): void => {
+    setActionError(null);
+  }, []);
+
   const voidSale = useCallback(async (transactionId: string, pin?: string): Promise<boolean> => {
     setIsActionLoading(true);
     setActionError(null);
@@ -129,6 +134,7 @@ export function useTransactions(user: AuthUser): UseTransactionsResult {
     loadTransactions,
     loadTransaction,
     clearSelectedTransaction,
+    clearActionError,
     voidSale,
   };
 }

@@ -43,6 +43,7 @@ function TransactionHistoryPage(): ReactElement {
     loadTransactions,
     loadTransaction,
     clearSelectedTransaction,
+    clearActionError,
     voidSale,
   } = useTransactions(user ?? FALLBACK_USER);
   const isAdministrator = isAdministratorRole(user?.role);
@@ -65,6 +66,7 @@ function TransactionHistoryPage(): ReactElement {
   function handleRequestVoid(transaction: Transaction): void {
     setSuccessMessage(null);
     setLocalVoidError(null);
+    clearActionError();
     if (!voidPinSetting) {
       setLocalVoidError("Void PIN settings are unavailable. Reload the setting and try again.");
       return;
@@ -97,6 +99,7 @@ function TransactionHistoryPage(): ReactElement {
 
   function closeVoidDialogs(): void {
     if (isActionLoading) return;
+    clearActionError();
     setPendingVoid(null);
     setIsPinModalOpen(false);
   }
