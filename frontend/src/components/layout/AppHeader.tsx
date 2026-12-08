@@ -25,7 +25,11 @@ function AppHeader({ isSidebarOpen, onMenuClick }: AppHeaderProps): ReactElement
   }
 
   const greetingName =
-    user.role === "administrator" ? getRoleLabel(user.role).slice(0, 5) : user.fullName;
+    user.role === "administrator"
+      ? "Admin"
+      : user.role === "cashier_pharmacist"
+        ? "Cashier"
+        : getRoleLabel(user.role);
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">

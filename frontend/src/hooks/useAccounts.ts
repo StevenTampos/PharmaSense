@@ -41,7 +41,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
  *
  * @returns Account data, UI state, filters, and account actions.
  */
-export function useAccounts(): UseAccountsResult {
+export function useAccounts(enabled: boolean = true): UseAccountsResult {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isActionLoading, setIsActionLoading] = useState(false);
@@ -69,8 +69,10 @@ export function useAccounts(): UseAccountsResult {
   }, []);
 
   useEffect(() => {
-    void loadAccounts();
-  }, [loadAccounts]);
+    if (enabled) {
+      void loadAccounts();
+    }
+  }, [enabled, loadAccounts]);
 
   const filteredAccounts = useMemo(() => {
     const normalizedKeyword = searchKeyword.trim().toLowerCase();

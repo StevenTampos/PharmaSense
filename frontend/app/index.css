@@ -5,3 +5,22 @@
     @apply bg-white text-slate-800 antialiased dark:bg-neutral-900 dark:text-white/90;
   }
 }
+
+@media print {
+  body:has(#pos-receipt) * {
+    visibility: hidden;
+  }
+
+  body:has(#pos-receipt) #pos-receipt,
+  body:has(#pos-receipt) #pos-receipt * {
+    visibility: visible;
+  }
+
+  body:has(#pos-receipt) #pos-receipt {
+    position: absolute;
+    inset: 0;
+    display: block;
+    max-width: none;
+    border: 0;
+  }
+}
