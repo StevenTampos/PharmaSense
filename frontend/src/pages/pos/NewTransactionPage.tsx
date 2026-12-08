@@ -17,6 +17,7 @@ import { usePosCart } from "@/context/PosCartContext";
 import { usePosCheckout } from "@/hooks/usePosCheckout";
 import { useProductSearch } from "@/hooks/useProductSearch";
 import { computeTotals } from "@/lib/pos/computeTotals";
+import { getPaymentBlockReason } from "@/lib/pos/paymentGuard";
 import { validateDiscount, validateQuantity } from "@/lib/pos/validators";
 import { getHomePathForRole } from "@/lib/roles";
 import { ROUTES } from "@/lib/routes";
@@ -58,8 +59,8 @@ function NewTransactionPage(): ReactElement {
   const [isPrescriptionModalOpen, setIsPrescriptionModalOpen] = useState(false);
   const effectivePrescriptionPresented = discount.prescriptionPresented || isPrescriptionVerified;
   const totals = computeTotals(items, discount, effectivePrescriptionPresented);
-  const hasPrescriptionItem = items.some((item) => item.product.requiresPrescription);
   const discountValidation = validateDiscount(discount);
+  const paymentBlockReason = getPaymentBlockReason(items, discount, isPrescriptionVerified);
 
   function createPayload(prescriptionVerified = isPrescriptionVerified): TransactionPayload {
     return {
@@ -140,10 +141,15 @@ function NewTransactionPage(): ReactElement {
   }
 
   function handleProceed(): void {
-    if (hasPrescriptionItem && !isPrescriptionVerified) {
+    if (paymentBlockReason === "prescription-unverified") {
       setIsPrescriptionModalOpen(true);
       return;
     }
+    if (paymentBlockReason === "invalid-discount") {
+      setQuantityError(discountValidation.message);
+      return;
+    }
+    if (paymentBlockReason === "empty-cart") return;
     void handlePreviewAndContinue();
   }
 
@@ -232,7 +238,7 @@ function NewTransactionPage(): ReactElement {
               >
                 Cancel Transaction
               </button>
-              {hasPrescriptionItem && !isPrescriptionVerified ? (
+              {paymentBlockReason === "prescription-unverified" ? (
                 <Button
                   className="bg-amber-500 hover:bg-amber-600 focus-visible:outline-amber-700"
                   disabled={items.length === 0 || checkout.isLoading}

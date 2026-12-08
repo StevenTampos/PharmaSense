@@ -11,6 +11,7 @@ import { usePosCart } from "@/context/PosCartContext";
 import { useAuth } from "@/hooks/useAuth";
 import { usePosCheckout } from "@/hooks/usePosCheckout";
 import { computeTotals } from "@/lib/pos/computeTotals";
+import { getPaymentBlockReason } from "@/lib/pos/paymentGuard";
 import { validatePaymentAmount } from "@/lib/pos/validators";
 import { ROUTES } from "@/lib/routes";
 import type { TransactionPayload } from "@/types/pos";
@@ -47,6 +48,10 @@ function PaymentPage(): ReactElement {
         replace
       />
     );
+  }
+
+  if (getPaymentBlockReason(items, discount, isPrescriptionVerified) !== null) {
+    return <Navigate to={ROUTES.newTransaction} replace />;
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
