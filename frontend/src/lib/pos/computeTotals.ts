@@ -49,11 +49,12 @@ function getItemTotals(
   item: CartItem,
   discount: DiscountInput,
   bnpcDiscountRemaining: number,
+  prescriptionPresented: boolean,
 ): ItemTotals {
   const { product, quantity } = item;
   const itemSubtotal = quantity * product.sellingPrice;
 
-  if (product.isBnpc) {
+  if (product.isBnpc && discount.type !== "none" && discount.idNumber.trim().length > 0) {
     return {
       taxAmount: roundMoney(itemSubtotal * VAT_RATE),
       discountAmount: roundMoney(
@@ -70,7 +71,7 @@ function getItemTotals(
       quantity,
       product.sellingPrice,
       discount.type,
-      discount.prescriptionPresented,
+      prescriptionPresented,
       product.requiresPrescription,
     );
   }
@@ -83,9 +84,14 @@ function getItemTotals(
  *
  * @param items - Cart items to total.
  * @param discount - Selected discount and weekly BNPC usage.
+ * @param prescriptionPresented - Effective prescription verification for PWD totals.
  * @returns Rounded subtotal, VAT, discount, and total.
  */
-export function computeTotals(items: readonly CartItem[], discount: DiscountInput): PosTotals {
+export function computeTotals(
+  items: readonly CartItem[],
+  discount: DiscountInput,
+  prescriptionPresented: boolean = discount.prescriptionPresented,
+): PosTotals {
   const subtotal = roundMoney(
     items.reduce((sum, item) => sum + item.product.sellingPrice * item.quantity, 0),
   );
@@ -101,7 +107,7 @@ export function computeTotals(items: readonly CartItem[], discount: DiscountInpu
   let discountAmount = 0;
 
   for (const item of items) {
-    const itemTotals = getItemTotals(item, discount, bnpcDiscountRemaining);
+    const itemTotals = getItemTotals(item, discount, bnpcDiscountRemaining, prescriptionPresented);
     taxAmount += itemTotals.taxAmount;
     discountAmount += itemTotals.discountAmount;
     if (item.product.isBnpc) {

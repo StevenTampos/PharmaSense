@@ -37,7 +37,8 @@ function PaymentPage(): ReactElement {
   const checkout = usePosCheckout();
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [isInvalidAmountOpen, setIsInvalidAmountOpen] = useState(false);
-  const totals = previewTotals ?? computeTotals(items, discount);
+  const effectivePrescriptionPresented = discount.prescriptionPresented || isPrescriptionVerified;
+  const totals = previewTotals ?? computeTotals(items, discount, effectivePrescriptionPresented);
 
   if (items.length === 0 || completedTransaction) {
     return (

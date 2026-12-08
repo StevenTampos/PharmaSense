@@ -83,4 +83,46 @@ describe("computeTotals", () => {
       total: 112,
     });
   });
+
+  it("uses modal prescription verification consistently for PWD medicine", () => {
+    const discount = { ...noDiscount, type: "pwd" as const, idNumber: "PWD-100" };
+    expect(computeTotals([item(100, 1, { requiresPrescription: true })], discount, true)).toEqual({
+      subtotal: 100,
+      taxAmount: 0,
+      discountAmount: 20,
+      total: 80,
+    });
+  });
+
+  it("does not apply BNPC discount without a senior or PWD discount type", () => {
+    expect(computeTotals([item(100, 1, { isBnpc: true, isMedicine: false })], noDiscount)).toEqual({
+      subtotal: 100,
+      taxAmount: 12,
+      discountAmount: 0,
+      total: 112,
+    });
+  });
+
+  it("does not apply BNPC discount with a blank ID", () => {
+    const discount = { ...noDiscount, type: "senior" as const };
+    expect(computeTotals([item(100, 1, { isBnpc: true, isMedicine: false })], discount)).toEqual({
+      subtotal: 100,
+      taxAmount: 12,
+      discountAmount: 0,
+      total: 112,
+    });
+  });
+
+  it("still applies a 5% BNPC discount for senior and PWD customers with an ID", () => {
+    const senior = { ...noDiscount, type: "senior" as const, idNumber: "SC-100" };
+    const pwd = { ...noDiscount, type: "pwd" as const, idNumber: "PWD-100" };
+    for (const discount of [senior, pwd]) {
+      expect(computeTotals([item(100, 1, { isBnpc: true, isMedicine: false })], discount)).toEqual({
+        subtotal: 100,
+        taxAmount: 12,
+        discountAmount: 5,
+        total: 107,
+      });
+    }
+  });
 });

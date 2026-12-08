@@ -56,7 +56,8 @@ function NewTransactionPage(): ReactElement {
   const [quantityError, setQuantityError] = useState<string | null>(null);
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
   const [isPrescriptionModalOpen, setIsPrescriptionModalOpen] = useState(false);
-  const totals = computeTotals(items, discount);
+  const effectivePrescriptionPresented = discount.prescriptionPresented || isPrescriptionVerified;
+  const totals = computeTotals(items, discount, effectivePrescriptionPresented);
   const hasPrescriptionItem = items.some((item) => item.product.requiresPrescription);
   const discountValidation = validateDiscount(discount);
 
@@ -71,7 +72,7 @@ function NewTransactionPage(): ReactElement {
       bnpcWeeklyUsed: discount.bnpcWeeklyAmountUsed,
       receivedAmount: totals.total,
       customerName: null,
-      prescriptionPresented: discount.prescriptionPresented || prescriptionVerified,
+      prescriptionPresented: effectivePrescriptionPresented || prescriptionVerified,
     };
   }
 
