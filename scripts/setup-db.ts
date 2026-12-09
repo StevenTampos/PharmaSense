@@ -135,6 +135,22 @@ export async function setupDatabase(): Promise<void> {
       );
     }
 
+    const [productCountRows] = await serverConn.query<mysql.RowDataPacket[]>(
+      `SELECT COUNT(*) AS count FROM products;`,
+    );
+    const productCount = Number(productCountRows[0]?.count ?? 0);
+    if (productCount === 0) {
+      console.log("Seeding synthetic products: 003_seed_products.sql...");
+      const productSeeds = readFileSync(
+        resolve(rootDir, "database/seeds/003_seed_products.sql"),
+        "utf-8",
+      );
+      await serverConn.query(productSeeds);
+      console.log("Product catalog seeded successfully.");
+    } else {
+      console.log(`Database already contains ${productCount} products.`);
+    }
+
     console.log("\n[SUCCESS] PharmaSense database is ready!");
     console.log("Default admin login credentials:");
     console.log("  Username: admin  (or admin@pharmasense.local)");
