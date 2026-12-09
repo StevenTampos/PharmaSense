@@ -55,8 +55,7 @@ Done:
 Not done yet:
 
 - Inventory management, Analytics, Chatbot, and Attendance screens.
-- Backend POS API integration; POS requests are prepared for the documented contract, with mock
-  fallback while the backend endpoints are not implemented.
+- Backend POS API integration for products, discounts, transactions, voids, and void-PIN settings.
 - React component/integration tests; current frontend tests focus on helper logic.
 
 ## Setup
@@ -190,7 +189,7 @@ Real `.env` files must stay out of Git; the example file contains placeholders o
 
 ## Connecting the POS backend
 
-POS service methods use the planned `/api/pos` and `/api/settings` endpoints and the existing
+POS service methods use the `/api/pos` and `/api/settings` endpoints and the existing
 `{ status, data, message }` response envelope. Set `VITE_USE_MOCK=false` to use the API; if the
 backend is unreachable, the services fall back to synthetic in-memory data. The endpoint contract,
 role requirements, response shapes, and suggested database mapping are documented in

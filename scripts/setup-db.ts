@@ -91,6 +91,18 @@ export async function setupDatabase(): Promise<void> {
       console.log("Table 'audit_logs' already exists.");
     }
 
+    const [productsTableRows] = await serverConn.query<mysql.RowDataPacket[]>(
+      `SHOW TABLES LIKE 'products';`,
+    );
+    if (productsTableRows.length === 0) {
+      console.log("Applying migration: 003_create_pos.sql...");
+      const sql = readFileSync(resolve(rootDir, "database/migrations/003_create_pos.sql"), "utf-8");
+      await serverConn.query(sql);
+      console.log("Created POS and settings tables.");
+    } else {
+      console.log("POS and settings tables already exist.");
+    }
+
     // 2. Seeds
     const [userCountRows] = await serverConn.query<mysql.RowDataPacket[]>(
       `SELECT COUNT(*) AS count FROM users;`,
@@ -121,6 +133,22 @@ export async function setupDatabase(): Promise<void> {
         `UPDATE users SET password_hash = ? WHERE email = 'admin@pharmasense.local';`,
         [adminHash],
       );
+    }
+
+    const [productCountRows] = await serverConn.query<mysql.RowDataPacket[]>(
+      `SELECT COUNT(*) AS count FROM products;`,
+    );
+    const productCount = Number(productCountRows[0]?.count ?? 0);
+    if (productCount === 0) {
+      console.log("Seeding synthetic products: 003_seed_products.sql...");
+      const productSeeds = readFileSync(
+        resolve(rootDir, "database/seeds/003_seed_products.sql"),
+        "utf-8",
+      );
+      await serverConn.query(productSeeds);
+      console.log("Product catalog seeded successfully.");
+    } else {
+      console.log(`Database already contains ${productCount} products.`);
     }
 
     console.log("\n[SUCCESS] PharmaSense database is ready!");

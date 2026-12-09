@@ -4,6 +4,8 @@ import { config } from "./config/environment.ts";
 import authRoutes from "./routes/authRoutes.ts";
 import userRoutes from "./routes/userRoutes.ts";
 import auditRoutes from "./routes/auditRoutes.ts";
+import posRoutes from "./routes/posRoutes.ts";
+import settingsRoutes from "./routes/settingsRoutes.ts";
 
 export const app: Application = express();
 
@@ -27,6 +29,8 @@ app.get("/health", (_req: Request, res: Response) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/audit-logs", auditRoutes);
+app.use("/api/pos", posRoutes);
+app.use("/api/settings", settingsRoutes);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({
