@@ -6,17 +6,16 @@ application.
 
 ## Development status
 
-The React + TypeScript + Vite + Tailwind CSS frontend includes a mock-backed POS module. Other
-business modules, the backend POS API, database implementation, and Python services are not
-implemented yet.
+The React + TypeScript + Vite + Tailwind CSS frontend includes the Sprint 2 POS module, integrated
+with the Express/MySQL backend. Other business modules and Python services are not implemented yet.
 
 ## Technology
 
 | Area               | Technology or plan                                       |
 | ------------------ | -------------------------------------------------------- |
 | Frontend           | React, TypeScript, Vite, and Tailwind CSS v4 (available) |
-| Backend            | Node.js and Express with TypeScript (planned)            |
-| Database           | MySQL (planned)                                          |
+| Backend            | Node.js and Express with TypeScript                      |
+| Database           | MySQL                                                    |
 | Forecasting        | Python and statsmodels ETS (planned)                     |
 | Facial recognition | OpenCV contrib LBPH (planned)                            |
 | Chatbot            | Python service using a local Ollama model (planned)      |
@@ -40,9 +39,9 @@ frontend/
   src/              Components, hooks, utilities, and assets
   public/           Static assets served as-is
   tests/            Frontend tests (tooling planned)
-backend/src/        Planned Express API source
+backend/src/        Express API source
 python/             Planned forecasting and chatbot services
-database/           Planned MySQL migrations and synthetic seeds
+database/           MySQL migrations and synthetic seeds
 docs/               Project and team documentation
 scripts/            Repository development tools
 ```
@@ -119,9 +118,9 @@ Real `.env` files must stay local and out of Git.
 | `JWT_SECRET`     | Secret key for signing authentication tokens. |
 | `JWT_EXPIRES_IN` | Authentication token duration (default `8h`). |
 
-## API contract and documentation (planned)
+## API contract and documentation
 
-Once the API exists, responses with a body will use this envelope:
+Responses with a body use this envelope:
 
 ```ts
 interface ApiResponse<T> {
@@ -135,10 +134,9 @@ Successful deletes may return HTTP `204` with no body. Clients and tests must ha
 trying to parse the JSON envelope. Authorization and business-rule enforcement belong in the
 backend; hiding a UI control is not a security boundary.
 
-The planned API-documentation convention is a version-controlled Postman collection and an
-environment template containing placeholders only. Neither file exists yet, and there is no
-implemented login endpoint or token-saving request. Keep the documentation aligned with real
-endpoints once they are implemented.
+The POS request and response contract is documented in
+[frontend/docs/pos-api-contract.md](frontend/docs/pos-api-contract.md). Set
+`VITE_USE_MOCK=false` in `frontend/.env` to use the backend from the frontend.
 
 ## Data and testing
 

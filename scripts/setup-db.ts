@@ -91,6 +91,18 @@ export async function setupDatabase(): Promise<void> {
       console.log("Table 'audit_logs' already exists.");
     }
 
+    const [productsTableRows] = await serverConn.query<mysql.RowDataPacket[]>(
+      `SHOW TABLES LIKE 'products';`,
+    );
+    if (productsTableRows.length === 0) {
+      console.log("Applying migration: 003_create_pos.sql...");
+      const sql = readFileSync(resolve(rootDir, "database/migrations/003_create_pos.sql"), "utf-8");
+      await serverConn.query(sql);
+      console.log("Created POS and settings tables.");
+    } else {
+      console.log("POS and settings tables already exist.");
+    }
+
     // 2. Seeds
     const [userCountRows] = await serverConn.query<mysql.RowDataPacket[]>(
       `SELECT COUNT(*) AS count FROM users;`,
